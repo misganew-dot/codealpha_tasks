@@ -46,6 +46,11 @@ const volumeSlider = document.getElementById("volumeSlider");
 const volumeLabel = document.getElementById("volumeLabel");
 const audioNotice = document.getElementById("audioNotice");
 
+const speedSelect = document.getElementById("speedSelect");
+const pipBtn = document.getElementById("pipBtn");
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+const clearAllBtn = document.getElementById("clearAllBtn");
+
 const autoplayToggle = document.getElementById("autoplayToggle");
 const themeToggle = document.getElementById("themeToggle");
 const themeIcon = document.getElementById("themeIcon");
@@ -120,6 +125,20 @@ function deleteMediaFromDB(dbKey) {
   tx.objectStore(STORE_NAME).delete(dbKey);
 }
 
+function clearAllMediaFromDB() {
+  return new Promise((resolve) => {
+    if (!dbInstance) {
+      resolve();
+      return;
+    }
+    const tx = dbInstance.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.clear();
+    req.onsuccess = () => resolve();
+    req.onerror = () => resolve();
+  });
+}
+
 function getAllSavedMediaFromDB() {
   return new Promise((resolve) => {
     if (!dbInstance) {
@@ -137,6 +156,20 @@ function getAllSavedMediaFromDB() {
 function getActiveElement() {
   if (currentIndex < 0 || !tracks[currentIndex]) return audioPlayer;
   return tracks[currentIndex].type === "video" ? videoPlayer : audioPlayer;
+}
+
+function getCurrentPlaybackRate() {
+  const rate = parseFloat(speedSelect?.value);
+  return Number.isFinite(rate) && rate > 0 ? rate : 1;
+}
+
+function applyPlaybackSpeed(rate = getCurrentPlaybackRate()) {
+  audioPlayer.playbackRate = rate;
+  videoPlayer.playbackRate = rate;
+}
+
+function isVideoActive() {
+  return currentIndex >= 0 && tracks[currentIndex]?.type === "video" && Boolean(videoPlayer.src);
 }
 
 function formatSeconds(sec) {
@@ -345,6 +378,7 @@ function loadTrack(index, shouldPlay = false) {
     videoPlayer.loop = isLoopOne;
     videoPlayer.volume = audioPlayer.volume;
     videoPlayer.muted = audioPlayer.muted;
+    videoPlayer.playbackRate = getCurrentPlaybackRate();
     videoPlayer.load();
     audioPlayer.removeAttribute("src");
   } else {
@@ -359,6 +393,7 @@ function loadTrack(index, shouldPlay = false) {
 
     audioPlayer.src = track.src;
     audioPlayer.loop = isLoopOne;
+    audioPlayer.playbackRate = getCurrentPlaybackRate();
   }
 
   renderPlaylist();
@@ -383,6 +418,7 @@ async function playCurrentMedia() {
     return;
   }
   const activeEl = getActiveElement();
+  applyPlaybackSpeed();
   if (tracks[currentIndex].type === "video") {
     revealVideoSurface();
   }
@@ -510,6 +546,7 @@ videoPlayer.addEventListener("error", () => {
 [audioPlayer, videoPlayer].forEach((el) => {
   el.addEventListener("loadedmetadata", () => {
     if (currentIndex < 0 || getActiveElement() !== el) return;
+    applyPlaybackSpeed();
     if (Number.isFinite(el.duration) && el.duration > 0) {
       const formattedDur = formatSeconds(el.duration);
       const track = tracks[currentIndex];
@@ -620,6 +657,86 @@ muteBtn.addEventListener("click", () => {
   }
 });
 
+speedSelect?.addEventListener("change", () => {
+  applyPlaybackSpeed();
+});
+
+fullscreenBtn?.addEventListener("click", async () => {
+  const target = isVideoActive()
+    ? videoPlayer
+    : document.querySelector(".player-card") || document.documentElement;
+  try {
+    if (!document.fullscreenElement) {
+      await target.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch {
+    audioNotice.textContent = "Fullscreen mode is not available here.";
+  }
+});
+
+pipBtn?.addEventListener("click", async () => {
+  if (!isVideoActive()) {
+    audioNotice.textContent = "Picture-in-Picture works with an active video.";
+    return;
+  }
+  try {
+    if (document.pictureInPictureElement) {
+      await document.exitPictureInPicture();
+    } else if (document.pictureInPictureEnabled) {
+      await videoPlayer.requestPictureInPicture();
+    }
+  } catch {
+    audioNotice.textContent = "Unable to toggle Picture-in-Picture in this browser.";
+  }
+});
+
+clearAllBtn?.addEventListener("click", async () => {
+  if (!tracks.length) return;
+  const confirmed = window.confirm("Remove all saved media items from the playlist and storage?");
+  if (!confirmed) return;
+
+  tracks.forEach((t) => {
+    if (t.src) URL.revokeObjectURL(t.src);
+  });
+  tracks.length = 0;
+  await clearAllMediaFromDB();
+  showEmptyState();
+  audioNotice.textContent = "All saved media items have been cleared.";
+});
+
+document.addEventListener("keydown", (e) => {
+  const activeTag = document.activeElement?.tagName?.toLowerCase();
+  if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+
+  if (!tracks.length || currentIndex < 0) return;
+  const activeEl = getActiveElement();
+  if (!activeEl || !activeEl.src) return;
+
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (isPlaying) pauseCurrentMedia();
+    else playCurrentMedia();
+  } else if (e.code === "ArrowRight") {
+    e.preventDefault();
+    const nextTime = Math.min(
+      Number.isFinite(activeEl.duration) ? activeEl.duration : activeEl.currentTime + 5,
+      activeEl.currentTime + 5
+    );
+    activeEl.currentTime = nextTime;
+    currentTimeEl.textContent = formatSeconds(nextTime);
+  } else if (e.code === "ArrowLeft") {
+    e.preventDefault();
+    const prevTime = Math.max(0, activeEl.currentTime - 5);
+    activeEl.currentTime = prevTime;
+    currentTimeEl.textContent = formatSeconds(prevTime);
+  } else if (e.key.toLowerCase() === "m") {
+    e.preventDefault();
+    muteBtn.click();
+  }
+});
+
 playlistSearch.addEventListener("input", (e) => {
   searchQuery = e.target.value;
   renderPlaylist();
@@ -635,6 +752,7 @@ themeToggle.addEventListener("click", () => {
 
 async function initPlayer() {
   applyVolume(0.8);
+  applyPlaybackSpeed(1);
   try {
     await openMediaDB();
     const savedRecords = await getAllSavedMediaFromDB();
