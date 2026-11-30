@@ -1,33 +1,123 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Gallery | CodeAlpha Task 1</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeAlpha — Smart All-in-One Calculator</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-    <div class="gallery-container">
-        <h1>Interactive Image Gallery</h1>
-        
-        <div class="gallery-grid">
-            <div class="gallery-item"><img src="https://picsum.photos/600/400?random=1" alt="Image 1"></div>
-            <div class="gallery-item"><img src="https://picsum.photos/600/400?random=2" alt="Image 2"></div>
-            <div class="gallery-item"><img src="https://picsum.photos/600/400?random=3" alt="Image 3"></div>
-            <div class="gallery-item"><img src="https://picsum.photos/600/400?random=4" alt="Image 4"></div>
-            <div class="gallery-item"><img src="https://picsum.photos/600/400?random=5" alt="Image 5"></div>
-            <div class="gallery-item"><img src="https://picsum.photos/600/400?random=6" alt="Image 6"></div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CA</span>
+        <div>
+          <h1>Smart Calculator</h1>
+          <p class="subtitle">Basic • Scientific • History • Keyboard Ready</p>
         </div>
-    </div>
+      </div>
 
-    <div class="lightbox" id="lightbox">
-        <span class="close-btn" id="closeBtn">&times;</span>
-        <button class="nav-btn prev-btn" id="prevBtn">&#10094;</button>
-        <img class="lightbox-img" id="lightboxImg" src="" alt="Enlarged View">
-        <button class="nav-btn next-btn" id="nextBtn">&#10095;</button>
+      <div class="header-actions">
+        <button id="modeToggle" class="pill-btn active" type="button" aria-label="Switch between Basic and Scientific mode">
+          <span id="modeLabel">Scientific</span>
+        </button>
+        <button id="themeToggle" class="pill-btn" type="button" aria-label="Toggle dark and light theme">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script src="script.js"></script>
+  <main class="container calc-layout">
+    <section class="calc-panel" aria-label="Calculator">
+      <div class="display-screen">
+        <div class="memory-row">
+          <span id="memoryBadge" class="memory-badge" hidden>M</span>
+          <button id="angleBadge" class="angle-badge" type="button" title="Click to toggle DEG / RAD">DEG</button>
+          <span id="expressionText" class="expression-text"></span>
+        </div>
+        <input
+          type="text"
+          id="displayInput"
+          class="display-input"
+          value="0"
+          readonly
+          aria-label="Calculator display"
+        />
+      </div>
+
+      <!-- Scientific Row -->
+      <div id="scientificPad" class="sci-pad">
+        <button class="btn btn-sci" data-action="angle" type="button">DEG/RAD</button>
+        <button class="btn btn-sci" data-insert="sin(" type="button">sin</button>
+        <button class="btn btn-sci" data-insert="cos(" type="button">cos</button>
+        <button class="btn btn-sci" data-insert="tan(" type="button">tan</button>
+        <button class="btn btn-sci" data-insert="√(" type="button">√x</button>
+
+        <button class="btn btn-sci" data-action="square" type="button">x²</button>
+        <button class="btn btn-sci" data-insert="^" type="button">xʸ</button>
+        <button class="btn btn-sci" data-insert="log(" type="button">log</button>
+        <button class="btn btn-sci" data-insert="ln(" type="button">ln</button>
+        <button class="btn btn-sci" data-action="fact" type="button">n!</button>
+
+        <button class="btn btn-sci" data-insert="π" type="button">π</button>
+        <button class="btn btn-sci" data-insert="e" type="button">e</button>
+        <button class="btn btn-sci" data-insert="(" type="button">(</button>
+        <button class="btn btn-sci" data-insert=")" type="button">)</button>
+        <button class="btn btn-sci" data-action="inv" type="button">1/x</button>
+      </div>
+
+      <!-- Memory Row -->
+      <div class="mem-pad">
+        <button class="btn btn-mem" data-mem="MC" type="button" title="Memory Clear">MC</button>
+        <button class="btn btn-mem" data-mem="MR" type="button" title="Memory Recall">MR</button>
+        <button class="btn btn-mem" data-mem="M+" type="button" title="Memory Add">M+</button>
+        <button class="btn btn-mem" data-mem="M-" type="button" title="Memory Subtract">M-</button>
+        <button class="btn btn-mem" id="copyBtn" data-action="copy" type="button" title="Copy Result">Copy</button>
+      </div>
+
+      <!-- Main Keypad -->
+      <div class="main-pad">
+        <button class="btn btn-util" data-action="clear" type="button">AC</button>
+        <button class="btn btn-util" data-action="backspace" type="button" aria-label="Backspace">⌫</button>
+        <button class="btn btn-util" data-action="percent" type="button">%</button>
+        <button class="btn btn-op" data-insert="÷" type="button" aria-label="Divide">÷</button>
+
+        <button class="btn btn-num" data-insert="7" type="button">7</button>
+        <button class="btn btn-num" data-insert="8" type="button">8</button>
+        <button class="btn btn-num" data-insert="9" type="button">9</button>
+        <button class="btn btn-op" data-insert="×" type="button" aria-label="Multiply">×</button>
+
+        <button class="btn btn-num" data-insert="4" type="button">4</button>
+        <button class="btn btn-num" data-insert="5" type="button">5</button>
+        <button class="btn btn-num" data-insert="6" type="button">6</button>
+        <button class="btn btn-op" data-insert="−" type="button" aria-label="Subtract">−</button>
+
+        <button class="btn btn-num" data-insert="1" type="button">1</button>
+        <button class="btn btn-num" data-insert="2" type="button">2</button>
+        <button class="btn btn-num" data-insert="3" type="button">3</button>
+        <button class="btn btn-op" data-insert="+" type="button" aria-label="Add">+</button>
+
+        <button class="btn btn-num" data-action="sign" type="button" aria-label="Toggle positive or negative">+/−</button>
+        <button class="btn btn-num" data-insert="0" type="button">0</button>
+        <button class="btn btn-num" data-insert="." type="button">.</button>
+        <button class="btn btn-eq" data-action="equals" type="button" aria-label="Equals">=</button>
+      </div>
+    </section>
+
+    <!-- History Side Panel -->
+    <aside class="history-panel" aria-label="Calculation history">
+      <div class="history-header">
+        <h2>History</h2>
+        <button id="clearHistoryBtn" class="small-btn" type="button">Clear</button>
+      </div>
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">No calculations yet. Click any item to reuse.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>
