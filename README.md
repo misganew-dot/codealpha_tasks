@@ -18,5 +18,9 @@ This repository contains the projects I completed during my Frontend Development
 * **Description:** A personal portfolio website showcasing my web development projects, skills, and academic journey.
 * **Tech Stack:** HTML5, CSS3, JavaScript
 
+### 4. 🔗 [Task 4: Pulse Media Player](./Task4_Music_Playe/index.html)
+   * * **Description:** Responsive audio and video player with local media upload, playlist search, playback controls, dark/light themes, and IndexedDB storage.
+   * **Tech Stack:** HTML5, CSS3, JavaScript, IndexedDB
+
 ---
 *Developed by Misganew Fentahun | IT Student at Debark University*
