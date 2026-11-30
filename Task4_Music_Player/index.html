@@ -97,7 +97,7 @@
         </button>
       </div>
 
-      <!-- Volume Control -->
+      <!-- Volume & Speed Controls -->
       <div class="volume-row">
         <button id="muteBtn" class="icon-btn small-icon" type="button" title="Mute / Unmute" aria-label="Mute or unmute">
           🔊
@@ -112,6 +112,24 @@
           aria-label="Volume control"
         />
         <span id="volumeLabel" class="volume-label">80%</span>
+
+        <label for="speedSelect" style="position:absolute;width:1px;height:1px;overflow:hidden;">
+          Playback Speed
+        </label>
+        <select id="speedSelect" class="pill-btn" aria-label="Playback Speed" title="Playback Speed">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+
+        <button id="pipBtn" class="icon-btn small-icon" type="button" title="Picture-in-Picture" aria-label="Picture in Picture">
+          ⧉
+        </button>
+        <button id="fullscreenBtn" class="icon-btn small-icon" type="button" title="Full Screen" aria-label="Toggle full screen">
+          ⛶
+        </button>
       </div>
 
       <p id="audioNotice" class="audio-notice" role="status"></p>
@@ -122,13 +140,18 @@
     <aside class="playlist-card" aria-label="Playlist">
       <div class="playlist-header">
         <h2>Playlist (<span id="trackCount">0</span>)</h2>
-        <input
-          type="search"
-          id="playlistSearch"
-          class="search-input"
-          placeholder="Search music or video..."
-          aria-label="Search playlist"
-        />
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <input
+            type="search"
+            id="playlistSearch"
+            class="search-input"
+            placeholder="Search music or video..."
+            aria-label="Search playlist"
+          />
+          <button id="clearAllBtn" class="pill-btn" type="button" title="Clear all saved media">
+            Clear All
+          </button>
+        </div>
       </div>
 
       <ul id="playlistItems" class="playlist-items"></ul>
