@@ -1,73 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scientific Calculator | CodeAlpha Task 2</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeAlpha — Ethiopia Image Gallery</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-    <div class="calculator-container">
-        <input type="text" id="display" placeholder="0" readonly>
-        
-        <div class="button-row">
-            <button class="btn scientific-btn" onclick="lnCalc()">ln</button>
-            <button class="btn scientific-btn" onclick="factorialCalc()">x!</button>
-            <button class="btn scientific-btn" onclick="appendValue('**')">x<sup>y</sup></button>
-            <button class="btn scientific-btn" onclick="inverseCalc()">x⁻¹</button>
-            <button class="btn clear-btn" onclick="deleteChar()">DEL</button>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">CA</span>
+        <div>
+          <h1>Ethiopia Image Gallery</h1>
+          <p class="subtitle">50 Views of Ethiopia • CodeAlpha Frontend Task 1</p>
         </div>
+      </div>
 
-        <div class="button-row">
-            <button class="btn scientific-btn" onclick="sinCalc()">sin</button>
-            <button class="btn scientific-btn" onclick="cosCalc()">cos</button> 
-            <button class="btn scientific-btn" onclick="tanCalc()">tan</button>
-            <button class="btn scientific-btn" onclick="sqrtCalc()">√</button>  
-            <button class="btn scientific-btn" onclick="squareCalc()">x<sup>2</sup></button>
-        </div>
+      <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle dark and light mode">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
 
-        <div class="button-row">
-            <button class="btn scientific-btn" onclick="logCalc()">log</button>
-            <button class="btn scientific-btn" onclick="absCalc()">|x|</button> 
-            <button class="btn scientific-btn" onclick="radCalc()">rad</button>
-            <button class="btn scientific-btn" onclick="piCalc()">π</button>
-            <button class="btn scientific-btn" onclick="expCalc()">e<sup>x</sup></button>
-        </div>
+  <main class="container main-content">
+    <section class="controls" aria-label="Gallery filters and search">
+      <div class="filter-group" id="filterGroup" role="tablist" aria-label="Filter images by category">
+        <button class="filter-btn active" data-category="all" role="tab" aria-selected="true">All (50)</button>
+        <button class="filter-btn" data-category="heritage" role="tab" aria-selected="false">Heritage & History</button>
+        <button class="filter-btn" data-category="nature" role="tab" aria-selected="false">Highlands & Nature</button>
+        <button class="filter-btn" data-category="culture" role="tab" aria-selected="false">Culture & Coffee</button>
+        <button class="filter-btn" data-category="cities" role="tab" aria-selected="false">Cities & Landmarks</button>
+      </div>
 
-        <div class="button-row">
-            <button class="btn" onclick="appendValue('1')">1</button>
-            <button class="btn" onclick="appendValue('2')">2</button>
-            <button class="btn" onclick="appendValue('3')">3</button>
-            <button class="btn operator-btn" onclick="appendValue('+')">+</button>
-            <button class="btn scientific-btn" onclick="eCalc()">e</button>
-        </div>
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search Lalibela, Simien, Coffee, Addis..."
+          aria-label="Search Ethiopia photos"
+        />
+      </div>
+    </section>
 
-        <div class="button-row">
-            <button class="btn" onclick="appendValue('4')">4</button>
-            <button class="btn" onclick="appendValue('5')">5</button>
-            <button class="btn" onclick="appendValue('6')">6</button>
-            <button class="btn operator-btn" onclick="appendValue('-')">-</button>
-            <button class="btn operator-btn" onclick="appendValue('(')">(</button>
-        </div>
-
-        <div class="button-row">
-            <button class="btn" onclick="appendValue('7')">7</button>
-            <button class="btn" onclick="appendValue('8')">8</button>
-            <button class="btn" onclick="appendValue('9')">9</button>
-            <button class="btn operator-btn" onclick="appendValue('*')">*</button>
-            <button class="btn operator-btn" onclick="appendValue(')')">)</button>
-        </div>
-
-        <div class="button-row">
-            <button class="btn" onclick="appendValue('0')">0</button>
-            <button class="btn clear-btn" onclick="clearDisplay()">C</button>
-            <button class="btn equal-btn" onclick="calculateResult()">=</button>
-            <button class="btn operator-btn" onclick="appendValue('/')">/</button>
-            <button class="btn" onclick="appendValue('.')">.</button>
-        </div>
+    <div class="results-meta">
+      <span id="resultsCount">Showing 50 photos</span>
     </div>
 
-    <script src="script.js"></script>
+    <section class="gallery-grid" id="galleryGrid" aria-live="polite"></section>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <p>No matching Ethiopia images found. Try another category or search term.</p>
+      <button type="button" class="reset-btn" id="resetFiltersBtn">Reset Filters</button>
+    </div>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="closeLightbox" type="button" aria-label="Close lightbox">&times;</button>
+
+      <button class="lightbox-nav prev-btn" id="prevBtn" type="button" aria-label="Previous image">&#10094;</button>
+
+      <figure class="lightbox-figure" id="lightboxFigure">
+        <img id="lightboxImg" src="" alt="" />
+        <figcaption class="lightbox-caption">
+          <div>
+            <h2 id="lightboxTitle"></h2>
+            <p id="lightboxCategory" class="lightbox-tag"></p>
+          </div>
+          <span id="lightboxCounter" class="lightbox-counter">1 / 50</span>
+        </figcaption>
+      </figure>
+
+      <button class="lightbox-nav next-btn" id="nextBtn" type="button" aria-label="Next image">&#10095;</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
